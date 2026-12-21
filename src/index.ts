@@ -1,9 +1,10 @@
 import express, { type Express, type Request, type Response } from "express";
+import courseRouter from "./routes/courses";
+
 const app = express();
 const port = 3000;
 
-app.get("/", (req: Request, res: Response) => {
-  res.send("Hello World");
-});
+app.use(express.json());
+app.use("/courses", courseRouter);
 
 app.listen(port);
