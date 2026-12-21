@@ -1,21 +1,14 @@
 import { Router, Request, Response } from "express";
+import * as courseService from "../services/courseService";
 
-interface Course {
-  id: number;
-  name: string;
-}
-
-let nextId = 1;
-const courses: Course[] = [];
 const router = Router();
 
 router.get("/", (req: Request, res: Response) => {
-  res.json(courses);
+  res.json(courseService.getCourses());
 });
 
 router.get("/:id", (req: Request, res: Response) => {
-  const id = Number(req.params.id);
-  const course = courses.find((c) => c.id === id);
+  const course = courseService.findCourse(Number(req.params.id));
   if (!course) {
     return res.status(404).json({ error: "course not found" });
   }
@@ -23,21 +16,16 @@ router.get("/:id", (req: Request, res: Response) => {
 });
 
 router.post("/", (req: Request, res: Response) => {
-  const course = { id: nextId++, name: req.body.name };
-  courses.push(course);
+  const course = courseService.addCourse(req.body.name);
   res.status(201).json(course);
 });
 
 router.delete("/:id", (req: Request, res: Response) => {
-  const id = Number(req.params.id);
-  console.log(id);
-  const index = courses.findIndex((c) => c.id === id);
-  console.log(index);
-  if (index === -1) {
+  const deleted = courseService.deleteCourse(Number(req.params.id));
+  if (!deleted) {
     return res.status(404).json({ error: "course not found" });
   }
-  courses.splice(index, 1);
-  res.status(200).send();
+  res.status(204).send();
 });
 
 export default router;
