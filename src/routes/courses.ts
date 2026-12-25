@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import * as courseService from "../services/courseService";
 import * as assessmentService from "../services/assessmentService";
+import * as grades from "../lib/grades";
 
 const router = Router();
 
@@ -88,6 +89,33 @@ router.delete("/:cid/assessments/:aid", (req: Request, res: Response) => {
   }
   assessmentService.deleteAssessmentWithAID(aid);
   res.status(204).send();
+});
+
+//grades
+router.get("/:cid/grade", (req: Request, res: Response) => {
+  const cid = Number(req.params.cid);
+  if (!courseService.isValidCourse(cid)) {
+    return res.status(404).json({ error: "course not found" });
+  }
+
+  const assessments = assessmentService.getAssessmentsWithCID(cid);
+  const currentAverage = grades.currentAverage(assessments);
+  const pointsEarned = grades.pointsEarned(assessments);
+  res.status(200).json({ currentAverage, pointsEarned });
+});
+
+router.get("/:cid/grade/needed", (req: Request, res: Response) => {
+  const cid = Number(req.params.cid);
+  if (!courseService.isValidCourse(cid)) {
+    return res.status(404).json({ error: "course not found" });
+  }
+  const target = Number(req.query.target);
+  if (Number.isNaN(target)) {
+    return res.status(400).json({ error: "target must be a number" });
+  }
+  const assessments = assessmentService.getAssessmentsWithCID(cid);
+  const required = grades.requiredAverage(assessments, target);
+  res.status(200).json({ required });
 });
 
 export default router;
