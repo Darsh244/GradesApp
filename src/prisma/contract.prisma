@@ -1,0 +1,21 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Course {
+  id Int @id @default(autoincrement())
+  name String
+  assessments Assessment[]
+}
+
+model Assessment {
+  aid Int @id @default(autoincrement())
+  cid Int
+  weight Float
+  mark Float?
+  course Course @relation(fields: [cid], references: [id], onDelete: Cascade)
+  @@index([cid])
+}
