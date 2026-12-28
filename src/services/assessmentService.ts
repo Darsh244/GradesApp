@@ -1,44 +1,42 @@
-export interface Assessment {
-  cid: number; // course id
-  aid: number; // assessment id
-  weight: number;
-  mark: number | null;
+import { db } from "../prisma/db";
+import type { Models } from "../prisma/contract";
+export type Assessment = Omit<Models.public_Assessment, "course">;
+
+export async function updateWeight(id: number, w: number) {
+  await db.orm.public.Assessment.where({ aid: id }).updateFirst({ weight: w });
 }
 
-let nextId = 1;
-let assessments: Assessment[] = [];
-
-export function updateWeight(a: Assessment, w: number) {
-  a.weight = w;
+export async function updateMark(id: number, m: number) {
+  await db.orm.public.Assessment.where({ aid: id }).updateFirst({ mark: m });
 }
 
-export function updateMark(a: Assessment, m: number) {
-  a.mark = m;
+export async function getAssessmentsWithCID(id: number): Promise<Assessment[]> {
+  return db.orm.public.Assessment.where({ cid: id }).all();
 }
 
-export function getAssessmentsWithCID(id: number): Assessment[] {
-  return assessments.filter((a) => a.cid === id);
+export async function findAssessmentWithAID(
+  id: number,
+): Promise<Assessment | null> {
+  return db.orm.public.Assessment.where({ aid: id }).first();
 }
 
-export function findAssessmentWithAID(id: number): Assessment | undefined {
-  return assessments.find((a) => a.aid === id);
-}
-
-export function addAssessment(
+export async function addAssessment(
   cid: number,
   weight: number,
   mark: number | null,
-): Assessment {
-  const assessment = { cid: cid, aid: nextId++, weight: weight, mark: mark };
-  assessments.push(assessment);
+): Promise<Assessment> {
+  const assessment = await db.orm.public.Assessment.create({
+    cid: cid,
+    weight: weight,
+    mark: mark,
+  });
   return assessment;
 }
 
-export function deleteAssessmentWithAID(id: number) {
-  const index = assessments.findIndex((a) => a.aid === id);
-  assessments.splice(index, 1);
+export async function deleteAssessmentWithAID(id: number) {
+  await db.orm.public.Assessment.where({ aid: id }).deleteFirst();
 }
 
-export function deleteAssessmentsForCourse(id: number) {
-  assessments = assessments.filter((a) => a.cid !== id);
+export async function deleteAssessmentsForCourse(id: number) {
+  await db.orm.public.Assessment.where({ cid: id }).deleteAll();
 }

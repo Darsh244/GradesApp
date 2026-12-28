@@ -1,30 +1,26 @@
-export interface Course {
-  id: number;
-  name: string;
+import { db } from "../prisma/db";
+import type { Models } from "../prisma/contract";
+export type Course = Omit<Models.public_Course, "assessments">;
+
+export async function getCourses(): Promise<Course[]> {
+  return db.orm.public.Course.all();
 }
 
-let nextId = 1;
-const courses: Course[] = [];
-
-export function getCourses(): Course[] {
-  return courses;
+export async function findCourse(id: number): Promise<Course | null> {
+  return db.orm.public.Course.where({ id }).first();
 }
 
-export function findCourse(id: number): Course | undefined {
-  return courses.find((c) => c.id === id);
+export async function isValidCourse(id: number): Promise<boolean> {
+  return (await findCourse(id)) !== null;
 }
 
-export function isValidCourse(id: number): boolean {
-  return courses.find((c) => c.id === id) ? true : false;
-}
-
-export function addCourse(cname: string): Course {
-  const course = { id: nextId++, name: cname };
-  courses.push(course);
+export async function addCourse(cname: string): Promise<Course> {
+  const course = await db.orm.public.Course.create({
+    name: cname,
+  });
   return course;
 }
 
-export function deleteCourse(id: number) {
-  const index = courses.findIndex((c) => c.id === id);
-  courses.splice(index, 1);
+export async function deleteCourse(id: number) {
+  await db.orm.public.Course.where({ id }).deleteAll();
 }
