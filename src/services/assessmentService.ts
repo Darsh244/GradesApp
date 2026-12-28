@@ -36,7 +36,3 @@ export async function addAssessment(
 export async function deleteAssessmentWithAID(id: number) {
   await db.orm.public.Assessment.where({ aid: id }).deleteFirst();
 }
-
-export async function deleteAssessmentsForCourse(id: number) {
-  await db.orm.public.Assessment.where({ cid: id }).deleteAll();
-}
