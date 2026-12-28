@@ -5,10 +5,21 @@ capabilities {
   +postgresDriver
 }
 
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  passwordHash String
+  created DateTime @default(now())
+  courses Course[]
+}
+
 model Course {
   id Int @id @default(autoincrement())
+  uid Int
   name String
   assessments Assessment[]
+  user User @relation(fields: [uid], references: [id], onDelete: Cascade)
+  @@index([uid])
 }
 
 model Assessment {
