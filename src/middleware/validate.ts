@@ -1,9 +1,9 @@
-import type { RequestHandler, Request, Response } from "express";
+import type { RequestHandler } from "express";
 import { z } from "zod";
 
 export const validateBody =
   (schema: z.ZodType): RequestHandler =>
-  (req: Request, res: Response, next) => {
+  (req, res, next) => {
     const result = schema.safeParse(req.body);
     if (!result.success) {
       res.status(400).json({ errors: result.error.issues });
@@ -15,7 +15,7 @@ export const validateBody =
 
 export const validateParams =
   (schema: z.ZodType): RequestHandler =>
-  (req: Request, res: Response, next) => {
+  (req, res, next) => {
     const result = schema.safeParse(req.params);
     if (!result.success) {
       res.status(400).json({ errors: result.error.issues });
@@ -26,7 +26,7 @@ export const validateParams =
 
 export const validateQuery =
   (schema: z.ZodType): RequestHandler =>
-  (req: Request, res: Response, next) => {
+  (req, res, next) => {
     const result = schema.safeParse(req.query);
     if (!result.success) {
       res.status(400).json({ errors: result.error.issues });

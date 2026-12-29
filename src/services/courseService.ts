@@ -1,26 +1,29 @@
 import { db } from "../prisma/db";
 import type { Models } from "../prisma/contract";
-export type Course = Omit<Models.public_Course, "assessments">;
+export type Course = Omit<Models.public_Course, "assessments" | "user">;
 
-export async function getCourses(): Promise<Course[]> {
-  return db.orm.public.Course.all();
+export async function getCourses(userId: number): Promise<Course[]> {
+  return db.orm.public.Course.where({ uid: userId }).all();
 }
 
-export async function findCourse(id: number): Promise<Course | null> {
-  return db.orm.public.Course.where({ id }).first();
+export async function findCourse(
+  courseId: number,
+  userId: number,
+): Promise<Course | null> {
+  return db.orm.public.Course.where({ id: courseId, uid: userId }).first();
 }
 
-export async function isValidCourse(id: number): Promise<boolean> {
-  return (await findCourse(id)) !== null;
-}
-
-export async function addCourse(cname: string): Promise<Course> {
+export async function addCourse(
+  cname: string,
+  userId: number,
+): Promise<Course> {
   const course = await db.orm.public.Course.create({
     name: cname,
+    uid: userId,
   });
   return course;
 }
 
-export async function deleteCourse(id: number) {
-  await db.orm.public.Course.where({ id }).deleteAll();
+export async function deleteCourse(courseId: number, userId: number) {
+  await db.orm.public.Course.where({ id: courseId, uid: userId }).deleteAll();
 }
