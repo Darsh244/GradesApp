@@ -8,7 +8,7 @@ function Signup({ onSignUp }: { onSignUp: Dispatch<SetStateAction<string>> }) {
     const payload = Object.fromEntries(formData.entries());
 
     try {
-      const response = await fetch("/auth/signup", {
+      const response = await fetch("/api/auth/signup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -6,8 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/auth": "http://localhost:3000",
-      "/courses": "http://localhost:3000",
+      "/api": "http://localhost:3000",
     },
   },
 });

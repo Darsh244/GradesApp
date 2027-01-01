@@ -5,7 +5,7 @@ import userRouter from "./routes/user";
 const app = express();
 
 app.use(express.json());
-app.use("/courses", courseRouter);
-app.use("/auth", userRouter);
+app.use("/api/courses", courseRouter);
+app.use("/api/auth", userRouter);
 
 export default app;
