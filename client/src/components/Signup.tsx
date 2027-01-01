@@ -1,13 +1,8 @@
 import type { Dispatch, SetStateAction } from "react";
+import { Link } from "react-router";
 import { useState } from "react";
 
-function Signup({
-  onSignUp,
-  onPageSwitch,
-}: {
-  onSignUp: Dispatch<SetStateAction<string>>;
-  onPageSwitch: (page: "login" | "signup") => void;
-}) {
+function Signup({ onSignUp }: { onSignUp: Dispatch<SetStateAction<string>> }) {
   const [errorMsg, setErrorMsg] = useState("");
   const handleSignup = async (formData: FormData) => {
     const payload = Object.fromEntries(formData.entries());
@@ -57,15 +52,7 @@ function Signup({
         <input type="submit" value="Signup" />
       </form>
       <div>
-        <button
-          type="button"
-          onClick={() => {
-            onPageSwitch("login");
-            localStorage.setItem("page", "login");
-          }}
-        >
-          Already have an account? Log in
-        </button>
+        <Link to="/">Already have an account? Log in</Link>
       </div>
     </>
   );

@@ -1,13 +1,8 @@
 import type { Dispatch, SetStateAction } from "react";
+import { Link } from "react-router";
 import { useState } from "react";
 
-function Login({
-  onLogin,
-  onPageSwitch,
-}: {
-  onLogin: Dispatch<SetStateAction<string>>;
-  onPageSwitch: (page: "login" | "signup") => void;
-}) {
+function Login({ onLogin }: { onLogin: Dispatch<SetStateAction<string>> }) {
   const [errorMsg, setErrorMsg] = useState<string>("");
 
   const handleLogin = async (formData: FormData) => {
@@ -57,15 +52,7 @@ function Login({
         <input type="submit" value="Login" />
       </form>
       <div>
-        <button
-          type="button"
-          onClick={() => {
-            onPageSwitch("signup");
-            localStorage.setItem("page", "signup");
-          }}
-        >
-          Don't have an account? Sign up
-        </button>
+        <Link to="/signup">Don't have an account? Sign up</Link>
       </div>
     </>
   );

@@ -1,20 +1,16 @@
 import { useState } from "react";
+import { Routes, Route } from "react-router";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
+
 function App() {
   const [token, setToken] = useState<string>("");
-  const [page, setPage] = useState<string>(
-    () => localStorage.getItem("page") ?? "login",
-  );
 
   return (
-    <>
-      {page === "login" ? (
-        <Login onLogin={setToken} onPageSwitch={setPage} />
-      ) : (
-        <Signup onSignUp={setToken} onPageSwitch={setPage} />
-      )}
-    </>
+    <Routes>
+      <Route path="/" element={<Login onLogin={setToken} />} />
+      <Route path="/signup" element={<Signup onSignUp={setToken} />} />
+    </Routes>
   );
 }
 
